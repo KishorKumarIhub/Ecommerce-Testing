@@ -1,0 +1,332 @@
+{
+    "info": {
+      "_postman_id": "e1f5db24-3b0b-47a4-9f3a-3b9e8d1f7a1b",
+      "name": "E-Commerce API",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+      { "key": "baseUrl", "value": "http://localhost:4000" },
+      { "key": "accessToken", "value": "" },
+      { "key": "refreshToken", "value": "" },
+      { "key": "adminAccessToken", "value": "" },
+      { "key": "productId", "value": "" },
+      { "key": "orderId", "value": "" },
+      { "key": "customerName", "value": "Jane Doe" },
+      { "key": "customerEmail", "value": "jane.customer@example.com" },
+      { "key": "customerPassword", "value": "Password123!" },
+      { "key": "adminEmail", "value": "admin@example.com" },
+      { "key": "adminPassword", "value": "AdminPass123!" }
+    ],
+    "item": [
+      {
+        "name": "Auth",
+        "item": [
+          {
+            "name": "Register (Customer)",
+            "request": {
+              "method": "POST",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{baseUrl}}/api/auth/register",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "auth", "register"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"name\": \"{{customerName}}\",\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}"
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Login (Customer)",
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "const json = pm.response.json();",
+                    "pm.collectionVariables.set('accessToken', json.accessToken || '');",
+                    "pm.collectionVariables.set('refreshToken', json.refreshToken || '');"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ],
+            "request": {
+              "method": "POST",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{baseUrl}}/api/auth/login",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "auth", "login"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}"
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Me (Customer)",
+            "request": {
+              "method": "GET",
+              "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+              "url": {
+                "raw": "{{baseUrl}}/api/auth/me",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "auth", "me"]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Refresh Token",
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "const json = pm.response.json();",
+                    "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);",
+                    "if (json.refreshToken) pm.collectionVariables.set('refreshToken', json.refreshToken);"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ],
+            "request": {
+              "method": "POST",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{baseUrl}}/api/auth/refresh",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "auth", "refresh"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Login (Admin)",
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "const json = pm.response.json();",
+                    "pm.collectionVariables.set('adminAccessToken', json.accessToken || '');"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ],
+            "request": {
+              "method": "POST",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{baseUrl}}/api/auth/login",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "auth", "login"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+              }
+            },
+            "response": []
+          }
+        ]
+      },
+      {
+        "name": "Products",
+        "item": [
+          {
+            "name": "Create Product (Admin)",
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "const json = pm.response.json();",
+                    "if (json.product && json.product._id) pm.collectionVariables.set('productId', json.product._id);"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ],
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" },
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/api/products",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "products"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"title\": \"Acme Wireless Headphones\",\n  \"description\": \"Noise-cancelling over-ear Bluetooth headphones.\",\n  \"price\": 129.99,\n  \"stock\": 50,\n  \"category\": \"electronics\",\n  \"images\": [\"https://picsum.photos/seed/headphones/800/600\"]\n}"
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "List Products (Public)",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{baseUrl}}/api/products?category=electronics&minPrice=50&maxPrice=200&sortBy=price&order=asc&page=1&limit=5",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "products"],
+                "query": [
+                  { "key": "category", "value": "electronics" },
+                  { "key": "minPrice", "value": "50" },
+                  { "key": "maxPrice", "value": "200" },
+                  { "key": "sortBy", "value": "price" },
+                  { "key": "order", "value": "asc" },
+                  { "key": "page", "value": "1" },
+                  { "key": "limit", "value": "5" }
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Get Product (Public)",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{baseUrl}}/api/products/{{productId}}",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "products", "{{productId}}"]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Update Product (Admin)",
+            "request": {
+              "method": "PUT",
+              "header": [
+                { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" },
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/api/products/{{productId}}",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "products", "{{productId}}"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"price\": 119.99,\n  \"stock\": 45\n}"
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Delete Product (Admin)",
+            "request": {
+              "method": "DELETE",
+              "header": [{ "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }],
+              "url": {
+                "raw": "{{baseUrl}}/api/products/{{productId}}",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "products", "{{productId}}"]
+              }
+            },
+            "response": []
+          }
+        ]
+      },
+      {
+        "name": "Orders",
+        "item": [
+          {
+            "name": "Create Order (Customer)",
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "const json = pm.response.json();",
+                    "if (json.order && json.order._id) pm.collectionVariables.set('orderId', json.order._id);"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ],
+            "request": {
+              "method": "POST",
+              "header": [
+                { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/api/orders",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "orders"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"items\": [\n    { \"product\": \"{{productId}}\", \"quantity\": 2 }\n  ]\n}"
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "My Orders (Customer)",
+            "request": {
+              "method": "GET",
+              "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+              "url": {
+                "raw": "{{baseUrl}}/api/orders/me",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "orders", "me"]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "List Orders (Admin)",
+            "request": {
+              "method": "GET",
+              "header": [{ "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }],
+              "url": {
+                "raw": "{{baseUrl}}/api/orders",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "orders"]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Update Order Status (Admin)",
+            "request": {
+              "method": "PATCH",
+              "header": [
+                { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" },
+                { "key": "Content-Type", "value": "application/json" }
+              ],
+              "url": {
+                "raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+                "host": ["{{baseUrl}}"],
+                "path": ["api", "orders", "{{orderId}}", "status"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"status\": \"shipped\"\n}"
+              }
+            },
+            "response": []
+          }
+        ]
+      }
+    ]
+  }

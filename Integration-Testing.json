@@ -1,0 +1,262 @@
+{
+  "info": {
+    "_postman_id": "12345678-1234-1234-1234-123456789012",
+    "name": "Integration Testing System API",
+    "description": "Complete collection to test the FastAPI Integration Testing System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has status field\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('status');",
+              "    pm.expect(jsonData.status).to.eql('healthy');",
+              "});",
+              "",
+              "pm.test(\"Response has timestamp\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('timestamp');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Upload and Test - Complete Flow",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has session_id\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('session_id');",
+              "    pm.environment.set('session_id', jsonData.session_id);",
+              "});",
+              "",
+              "pm.test(\"Response has uploaded_files\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('uploaded_files');",
+              "    pm.expect(jsonData.uploaded_files).to.have.property('collection');",
+              "    pm.expect(jsonData.uploaded_files).to.have.property('frd');",
+              "});",
+              "",
+              "pm.test(\"Response has generated_subcollections\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('generated_subcollections');",
+              "    pm.expect(jsonData.generated_subcollections).to.be.an('array');",
+              "});",
+              "",
+              "pm.test(\"Response has report_locations\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('report_locations');",
+              "    pm.expect(jsonData.report_locations).to.have.property('json');",
+              "    pm.expect(jsonData.report_locations).to.have.property('pdf');",
+              "});",
+              "",
+              "pm.test(\"Response has module_flows\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('module_flows');",
+              "    pm.expect(jsonData.module_flows).to.be.an('array');",
+              "});",
+              "",
+              "pm.test(\"Response has execution_results\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('execution_results');",
+              "    pm.expect(jsonData.execution_results).to.be.an('array');",
+              "});",
+              "",
+              "console.log('Session ID:', pm.response.json().session_id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "collection_file",
+              "description": "Upload a sample Postman collection JSON file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "frd_file",
+              "description": "Upload a sample FRD text file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/upload-and-test",
+          "host": ["{{base_url}}"],
+          "path": ["upload-and-test"]
+        },
+        "description": "Main endpoint that handles the complete testing flow:\n1. Upload and save files\n2. AI analysis to generate sub-collections\n3. Execute tests using Newman\n4. Generate reports"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Session Reports",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has session_id\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('session_id');",
+              "    pm.expect(jsonData.session_id).to.eql(pm.environment.get('session_id'));",
+              "});",
+              "",
+              "pm.test(\"Response has reports\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('reports');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/sessions/{{session_id}}/reports",
+          "host": ["{{base_url}}"],
+          "path": ["sessions", "{{session_id}}", "reports"]
+        },
+        "description": "Get report paths for a specific session"
+      },
+      "response": []
+    },
+    {
+      "name": "Upload and Test - Auth Module Example",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Auth module detected\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    const authModule = jsonData.module_flows.find(m => m.module_name === 'auth');",
+              "    pm.expect(authModule).to.not.be.undefined;",
+              "});",
+              "",
+              "pm.test(\"Sub-collections generated\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.generated_subcollections.length).to.be.greaterThan(0);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "collection_file",
+              "description": "Sample collection with auth endpoints",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "frd_file",
+              "description": "Sample FRD mentioning authentication requirements",
+              "type": "file",
+              "src": []
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/upload-and-test",
+          "host": ["{{base_url}}"],
+          "path": ["upload-and-test"]
+        },
+        "description": "Test with a collection that should trigger auth module detection"
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set base URL if not already set",
+          "if (!pm.environment.get('base_url')) {",
+          "    pm.environment.set('base_url', 'http://localhost:8000');",
+          "}",
+          "",
+          "console.log('Base URL:', pm.environment.get('base_url'));"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Log response time",
+          "console.log('Response Time:', pm.response.responseTime + 'ms');",
+          "",
+          "// Log any errors",
+          "if (pm.response.code >= 400) {",
+          "    console.log('Error Response:', pm.response.text());",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ]
+}
